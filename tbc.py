@@ -35,8 +35,8 @@ class Character(object):
     
     @hitPoints.setter
     def hitPoints(self, value):
-        value = Character.testInt(self, value, min = 0, max = 100, default = 0)
-        if value == 0:
+        value = Character.testInt(self, value, min = -6, max = 100, default = 10)
+        if value <= -6:
             value = 10
             self.__hitPoints = value
         else:
@@ -76,7 +76,7 @@ class Character(object):
     def armor(self, value):
         value = Character.testInt(self, value, min = 0, max = 100, default = 0)
         if value == 0:
-            value = 2
+            value = 0
             self.__armor = value
         else:
             self.__armor = value
@@ -135,7 +135,7 @@ class Character(object):
         else:
             print("Hero missed Monster this time")
         print("   ")
-        return monster
+        return monster, hero
     
     def monsterHit(monster, hero):
         """
@@ -159,7 +159,7 @@ class Character(object):
         else:
             print("Monster missed Hero this time")
         print("   ")
-        return hero
+        return hero, monster
     
     def fight(monster, hero):
         """
@@ -168,33 +168,39 @@ class Character(object):
         """
         keepGoing = True
         while keepGoing:
-            monster = Character.heroHit(hero, monster)
-            hero = Character.monsterHit(monster, hero)
-            print(f"Hero: {hero.hitPoints} HP")
-            print(f"Monster: {monster.hitPoints} HP")
-            print("   ")
-            answer = input("Press for another round: ")
-            if answer == "":
-                keepGoing = True
-                if hero.hitPoints <= 0:
-                    keepGoing = False
-                    print("Monster wins!")
-                if monster.hitPoints <= 0:
-                    keepGoing = False
-                    print("Hero wins!")
-                else:
-                    keepGoing = True
+            Character.heroHit(hero, monster)
+            if monster.hitPoints <= 0:
+                keepGoing = False
+                print("Hero wins!")
             else:
-                keepGoing = True
-                if hero.hitPoints <= 0:
-                    keepGoing = False
-                    print("Monster wins!")
-                if monster.hitPoints <= 0:
-                    keepGoing = False
-                    print("Hero wins!")
+                Character.monsterHit(monster, hero)
+            if hero.hitPoints <= 0:
+                keepGoing = False
+                print("Monster wins!")
+            if keepGoing == True:
+                print(f"Hero: {hero.hitPoints} HP")
+                print(f"Monster: {monster.hitPoints} HP")
+            else:
+                keepGoing = False
+            print("   ")
+            if keepGoing == True:
+                answer = input("Press for another round: ")
+                if answer == "":
+                    keepGoing = True
                 else:
                     keepGoing = True
-        
+                    if hero.hitPoints <= 0:
+                        keepGoing = False
+                        print("Monster wins!")
+                    if monster.hitPoints <= 0:
+                        keepGoing = False
+                        print("Hero wins!")
+                    else:
+                        keepGoing = True
+            else:
+                keepGoing = False
+        #return monster, hero
+    
 def main():
     hero = Character()
     hero.name = "Hero"
